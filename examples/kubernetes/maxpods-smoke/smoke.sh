@@ -27,19 +27,19 @@ else
 fi
 
 echo "=== 1. List clusters with MaxPodsPerNode column ==="
-"$BIN" kubernetes cluster list --format ID,Name,Region,Version,Status,MaxPodsPerNode
+"$BIN" kubernetes cluster list --format ID,Name,Region,Version,Status,MaxPodsPerNode --trace
 
 echo ""
 echo "=== 2. Create with --max-pods-per-node 200 (expect 422) ==="
 "$BIN" kubernetes cluster create doctl-smoke-bad-val \
   --region "$REGION" --version "$VERSION" --max-pods-per-node 200 \
-  --node-pool "$NP" --wait=false || true
+  --node-pool "$NP" --wait=false --trace || true
 
 echo ""
 echo "=== 3. Create with --max-pods-per-node 220 on 1.34.12-do.2 (expect 422) ==="
 "$BIN" kubernetes cluster create doctl-smoke-old-ver \
   --region "$REGION" --version 1.34.12-do.2 --max-pods-per-node 220 \
-  --node-pool "$NP" --wait=false || true
+  --node-pool "$NP" --wait=false --trace || true
 
 if [[ "$MODE" != "create" ]]; then
   echo ""
@@ -55,10 +55,10 @@ create_and_delete() {
   local id
   id="$("$BIN" kubernetes cluster create "$name" \
     --region "$REGION" --version "$VERSION" --node-pool "$NP" --wait=false \
-    "$@" --format ID --no-header | tr -d '[:space:]')"
+    "$@" --format ID --no-header --trace | tr -d '[:space:]')"
   echo "Created ID: $id"
-  "$BIN" kubernetes cluster get "$id" --format ID,Name,Status,MaxPodsPerNode
-  "$BIN" kubernetes cluster delete "$id" --force
+  "$BIN" kubernetes cluster get "$id" --format ID,Name,Status,MaxPodsPerNode --trace
+  "$BIN" kubernetes cluster delete "$id" --force --trace
   echo "Deleted $id"
 }
 
