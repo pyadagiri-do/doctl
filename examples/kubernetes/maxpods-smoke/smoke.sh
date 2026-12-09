@@ -55,7 +55,7 @@ create_and_delete() {
   local id
   id="$("$BIN" kubernetes cluster create "$name" \
     --region "$REGION" --version "$VERSION" --node-pool "$NP" --wait=false \
-    "$@" --format ID --no-header --trace | tr -d '[:space:]')"
+    "$@" -o json --trace | jq -r '.id')"
   echo "Created ID: $id"
   "$BIN" kubernetes cluster get "$id" --format ID,Name,Status,MaxPodsPerNode --trace
   "$BIN" kubernetes cluster delete "$id" --force --trace
